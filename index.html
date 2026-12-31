@@ -2,19 +2,19 @@
 <html lang="hi">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="10 मशहूर डायलॉग, 10 फ़िल्में। देखें, परिवार में फ़िल्मों का सबसे बड़ा दीवाना कौन है!">
+<meta name="description" content="5 मशहूर डायलॉग, 5 यादगार गाने। देखें, परिवार में फ़िल्मों का सबसे बड़ा दीवाना कौन है!">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="चित्रहार">
-<meta property="og:title" content="चित्रहार 🎬 डायलॉग से फ़िल्म पहचानो">
-<meta property="og:description" content="10 मशहूर डायलॉग, 10 फ़िल्में। देखें, परिवार में फ़िल्मों का सबसे बड़ा दीवाना कौन है!">
+<meta property="og:title" content="चित्रहार 🎬 डायलॉग और गानों से फ़िल्म पहचानो">
+<meta property="og:description" content="5 मशहूर डायलॉग, 5 यादगार गाने। देखें, परिवार में फ़िल्मों का सबसे बड़ा दीवाना कौन है!">
 <meta property="og:url" content="https://nkthakur48.github.io/chitrahaar/">
-<meta property="og:image" content="https://nkthakur48.github.io/chitrahaar/og.jpg">
+<meta property="og:image" content="https://nkthakur48.github.io/chitrahaar/og.jpg?v=2">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="चित्रहार — डायलॉग से फ़िल्म पहचानो">
+<meta property="og:image:alt" content="चित्रहार — डायलॉग और गानों से फ़िल्म पहचानो">
 <meta name="twitter:card" content="summary_large_image">
-<title>चित्रहार — डायलॉग से फ़िल्म पहचानो 🎬</title>
+<title>चित्रहार — डायलॉग और गानों से फ़िल्म पहचानो 🎬</title>
 <link href="https://fonts.googleapis.com/css2?family=Rozha+One&display=swap" rel="stylesheet">
 <style>
   body { margin: 0; min-height: 100vh; font: 20px/1.5 system-ui, sans-serif; color: #fde68a; text-align: center; background: radial-gradient(circle at 50% 0, #7f1d1d, #1a0505 70%) fixed; overflow-x: hidden; }
@@ -63,7 +63,7 @@
 <main>
   <button id="mute" aria-label="आवाज़ चालू/बंद">🔊</button>
   <h1>चित्रहार 🎬</h1>
-  <p class="sub">डायलॉग से फ़िल्म पहचानो<br>✨ नया साल 2027 स्पेशल ✨</p>
+  <p class="sub">डायलॉग और गानों से फ़िल्म पहचानो<br>✨ नया साल 2027 स्पेशल ✨</p>
   <div id="strip"></div>
   <p id="status"></p>
   <div id="app"></div>
@@ -144,7 +144,36 @@ const D = [
   ["हमारी बर्दाश्त को हमारी कमज़ोरी मत समझना।", "प्यार किया तो डरना क्या", "धर्मेंद्र", 1998],
   ["मैं ज़िंदगी से नहीं, अपने आप से नाराज़ हूँ।", "अर्जुन", "सनी देओल", 1985],
 ];
-console.assert(new Set(D.map(d => d[1])).size === D.length && D.every(d => !d[0].includes(d[1])), "duplicate film, or dialogue gives away its film");
+// [गाने की पंक्ति, फ़िल्म, किसने गाया, साल] — पंक्ति में फ़िल्म का नाम न हो
+const S = [
+  ["लग जा गले कि फिर ये हसीं रात हो न हो", "वो कौन थी?", "लता मंगेशकर", 1964],
+  ["मेरे सपनों की रानी कब आएगी तू", "आराधना", "किशोर कुमार", 1969],
+  ["ये दोस्ती हम नहीं तोड़ेंगे", "शोले", "किशोर कुमार, मन्ना डे", 1975],
+  ["एक प्यार का नग़मा है, मौजों की रवानी है", "शोर", "लता मंगेशकर, मुकेश", 1972],
+  ["पल पल दिल के पास तुम रहती हो", "ब्लैकमेल", "किशोर कुमार", 1973],
+  ["चुरा लिया है तुमने जो दिल को", "यादों की बारात", "आशा भोसले, मोहम्मद रफ़ी", 1973],
+  ["ज़िंदगी एक सफ़र है सुहाना", "अंदाज़", "किशोर कुमार", 1971],
+  ["तेरे बिना ज़िंदगी से कोई शिकवा तो नहीं", "आँधी", "लता मंगेशकर, किशोर कुमार", 1975],
+  ["खइके पान बनारस वाला", "डॉन", "किशोर कुमार", 1978],
+  ["डफ़ली वाले डफ़ली बजा", "सरगम", "लता मंगेशकर, मोहम्मद रफ़ी", 1979],
+  ["दर्द-ए-दिल, दर्द-ए-जिगर", "क़र्ज़", "मोहम्मद रफ़ी", 1980],
+  ["पापा कहते हैं बड़ा नाम करेगा", "क़यामत से क़यामत तक", "उदित नारायण", 1988],
+  ["काँटे नहीं कटते ये दिन ये रात", "मिस्टर इंडिया", "किशोर कुमार, अलीशा चिनॉय", 1987],
+  ["एक दो तीन, चार पाँच छह सात", "तेज़ाब", "अलका याग्निक", 1988],
+  ["दीदी तेरा देवर दीवाना", "हम आपके हैं कौन", "लता मंगेशकर, एस. पी. बालासुब्रमण्यम", 1994],
+  ["तुझे देखा तो ये जाना सनम", "दिलवाले दुल्हनिया ले जाएंगे", "कुमार सानू, लता मंगेशकर", 1995],
+  ["चल छैयाँ छैयाँ", "दिल से", "सुखविंदर सिंह, सपना अवस्थी", 1998],
+  ["तू चीज़ बड़ी है मस्त मस्त", "मोहरा", "उदित नारायण, कविता कृष्णमूर्ति", 1994],
+  ["पहला नशा, पहला ख़ुमार", "जो जीता वही सिकंदर", "उदित नारायण, साधना सरगम", 1992],
+  ["प्यार हुआ इक़रार हुआ है", "श्री 420", "लता मंगेशकर, मन्ना डे", 1955],
+  ["आज फिर जीने की तमन्ना है", "गाइड", "लता मंगेशकर", 1965],
+  ["मेरे सामने वाली खिड़की में", "पड़ोसन", "किशोर कुमार", 1968],
+  ["मैं शायर तो नहीं", "बॉबी", "शैलेंद्र सिंह", 1973],
+  ["अजीब दास्ताँ है ये, कहाँ शुरू कहाँ ख़तम", "दिल अपना और प्रीत पराई", "लता मंगेशकर", 1960],
+  ["ओ मेरे दिल के चैन", "मेरे जीवन साथी", "किशोर कुमार", 1972],
+  ["ये शाम मस्तानी, मदहोश किए जाए", "कटी पतंग", "किशोर कुमार", 1971],
+];
+console.assert([D, S].every(P => new Set(P.map(d => d[1])).size === P.length && P.every(d => !d[0].includes(d[1]))), "duplicate film, or line gives away its film");
 
 const PRAISE = ["वाह! क्या बात है! 👏", "एकदम सही! 🎯", "छा गए गुरु! 😎", "सुपरहिट जवाब! 🌟"];
 const TAUNT = ["अरे! ये तो दादी भी बता देतीं 😜", "ग़लत! थोड़ी फ़िल्में देखा करो 🍿", "ओहो! चूक गए 🙈", "ये क्या कर दिया! 😅"];
@@ -217,13 +246,15 @@ function hud(text) {
 function start() {
   const input = h("input", { placeholder: "आपका नाम", ariaLabel: "आपका नाम", maxLength: 20, value: localStorage.name || "" });
   app.replaceChildren(
-    h("p", {}, "डायलॉग पढ़ो, फ़िल्म बताओ! 10 सवाल — देखें, परिवार में फ़िल्मों का सबसे बड़ा दीवाना कौन है।"),
+    h("p", {}, "पहले 5 डायलॉग, फिर 5 गाने। पढ़ो और फ़िल्म बताओ! देखें, परिवार में फ़िल्मों का सबसे बड़ा दीवाना कौन है।"),
     input,
     h("button", { className: "go", textContent: "खेल शुरू करें ▶", onclick() { localStorage.name = name = input.value.trim(); newRound(); } }));
 }
 
 function newRound() {
-  round = shuffle([...D]).slice(0, N); i = score = streak = best = secs = 0; results = [];
+  // पहले आधे डायलॉग, फिर आधे गाने; एक ही फ़िल्म दोनों में नहीं
+  const talk = shuffle([...D]).slice(0, N / 2);
+  round = [...talk, ...shuffle(S.filter(s => !talk.some(t => t[1] === s[1]))).slice(0, N / 2)]; i = score = streak = best = secs = 0; results = [];
   document.body.classList.remove("result");
   ask();
 }
@@ -233,9 +264,9 @@ function ask() {
   document.body.classList.add("playing");
   const [line, film, , year] = round[i];
   // ग़लत विकल्प उसी दौर की फ़िल्मों से, वरना पुराने डायलॉग बहुत आसान हो जाते हैं
-  const near = D.filter(d => d[1] !== film).sort((a, b) => Math.abs(a[3] - year) - Math.abs(b[3] - year)).slice(0, 8);
+  const pool = i < N / 2 ? D : S, near = pool.filter(d => d[1] !== film).sort((a, b) => Math.abs(a[3] - year) - Math.abs(b[3] - year)).slice(0, 8);
   const opts = shuffle([film, ...shuffle(near).slice(0, 3).map(d => d[1])]);
-  hud(`सवाल ${i + 1}/${N} · स्कोर ${score}${streak > 1 ? ` · 🔥×${streak}` : ""}`);
+  hud(`${i < N / 2 ? "💬 डायलॉग" : "🎵 गाना"} · सवाल ${i + 1}/${N} · स्कोर ${score}${streak > 1 ? ` · 🔥×${streak}` : ""}`);
   app.replaceChildren(
     h("div", { className: "card", textContent: `“${line}”` }),
     ...opts.map((f, k) => {
@@ -263,7 +294,7 @@ function answer(btn, f) {
     app.classList.remove("shake"); void app.offsetWidth; app.classList.add("shake");
   }
   results.push(right);
-  hud(`सवाल ${i + 1}/${N} · स्कोर ${score}${streak > 1 ? ` · 🔥×${streak}` : ""}`);
+  hud(`${i < N / 2 ? "💬 डायलॉग" : "🎵 गाना"} · सवाल ${i + 1}/${N} · स्कोर ${score}${streak > 1 ? ` · 🔥×${streak}` : ""}`);
   const last = i + 1 === N;
   const next = h("button", { className: "go", textContent: last ? "नतीजा देखें 🏁" : "अगला सवाल ▶", onclick: () => { next.disabled = true; i++; last ? done() : ask(); } });
   app.append(
@@ -314,7 +345,7 @@ function drawCard({ name, score, title, quote, results, best, secs, url }) {
   }
 
   text("🎬 चित्रहार", 142, 96, HEAD, "#fbbf24", 960);
-  text("डायलॉग से फ़िल्म पहचानो  ·  नया साल 2027 स्पेशल", 228, 46, BODY, "#fde68a");
+  text("डायलॉग और गानों से फ़िल्म पहचानो  ·  नया साल 2027 स्पेशल", 228, 46, BODY, "#fde68a");
 
   const X = 80, Y = 280, W = 920, H = 800;
   box(X, Y, W, H, 40, "#7c2d12"); box(X + 34, Y + 34, W - 68, H - 68, 24, "#fffbeb");
@@ -356,7 +387,7 @@ function drawCard({ name, score, title, quote, results, best, secs, url }) {
 async function done() {
   const [, title, quotes] = TIERS.find(t => score >= t[0]), quote = rand(quotes), time = Math.round(secs);
   const url = location.host && (location.host + location.pathname).replace(/\/(index\.html)?$/, "");
-  const msg = `🎬 चित्रहार — डायलॉग से फ़िल्म पहचानो\n${name || "मेरा स्कोर"}: ${score}/${N} — ${title}\n⏱ ${mmss(time)}\n${results.map(r => r ? "🟩" : "🟥").join("")}\n“${quote}”\nआप कितना कर सकते हैं?${url ? " 👉 " + location.href : ""}`;
+  const msg = `🎬 चित्रहार — डायलॉग और गानों से फ़िल्म पहचानो\n${name || "मेरा स्कोर"}: ${score}/${N} — ${title}\n⏱ ${mmss(time)}\n${results.map(r => r ? "🟩" : "🟥").join("")}\n“${quote}”\nआप कितना कर सकते हैं?${url ? " 👉 " + location.href : ""}`;
   // wa.me का redirect इमोजी को � बना देता है, इसलिए सीधे api.whatsapp.com
   const wa = "https://api.whatsapp.com/send?text=" + encodeURIComponent(msg);
   // फ़ॉन्ट आने से पहले canvas पर लिखा तो fallback फ़ॉन्ट छप जाता है; 1.5 सेकंड से ज़्यादा इंतज़ार नहीं
