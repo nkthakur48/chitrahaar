@@ -42,14 +42,16 @@
   #app .wa { background: #25d366; box-shadow: 0 4px 0 #128c4a; font-weight: bold; }
   .save { background: #fbbf24; box-shadow: 0 4px 0 #b45309; color: #1c1917; }
   .shake { animation: shake .4s; }
-  .c { position: fixed; left: 50%; top: 40%; z-index: 9; font-size: 28px; font-style: normal; pointer-events: none; animation: burst 1s ease-out forwards; }
+  #sky { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+  .result #sky { z-index: 9; }
+  #app.win button:disabled:not(.ok) { opacity: .12; transition: opacity .3s; }
   @keyframes pop { from { transform: scale(.7); opacity: 0; } }
   @keyframes up { from { transform: translateY(20px); opacity: 0; } }
   @keyframes glow { from { box-shadow: 0 0 8px #fbbf2466; } to { box-shadow: 0 0 28px #fbbf24; } }
   @keyframes shake { 25% { transform: translateX(-10px); } 75% { transform: translateX(10px); } }
-  @keyframes burst { to { transform: translate(var(--x), var(--y)) rotate(1turn) scale(1.6); opacity: 0; } }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
 </style>
+<canvas id="sky" aria-hidden="true"></canvas>
 <main>
   <button id="mute" aria-label="आवाज़ चालू/बंद">🔊</button>
   <h1>चित्रहार 🎬</h1>
@@ -124,16 +126,46 @@ function tone(freqs, type = "sine") {
   });
 }
 
-function party(n) {
+// आतिशबाज़ी: n रॉकेट, एक के बाद एक। sparks खाली होते ही लूप अपने आप रुक जाता है
+const sky = $("sky"), pen = sky.getContext("2d");
+let sparks = [], raf = 0, lastT;
+function fireworks(n) {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  for (n = Math.min(n, 120); n--;) { // ponytail: emoji + CSS burst, canvas particles if it janks on old phones
-    const s = h("i", { className: "c", textContent: rand(["🎉", "✨", "🎆", "⭐", "🎊", "💥"]) });
-    s.style.setProperty("--x", (Math.random() - .5) * 100 + "vw");
-    s.style.setProperty("--y", (Math.random() - .5) * 100 + "vh");
-    s.style.animationDuration = .8 + Math.random() + "s";
-    s.onanimationend = () => s.remove();
-    document.body.append(s);
+  const W = innerWidth, H = innerHeight, dpr = Math.min(devicePixelRatio || 1, 2);
+  sky.width = W * dpr; sky.height = H * dpr; pen.scale(dpr, dpr);
+  for (let k = 0; k < n; k++) {
+    const rise = H * (.35 + Math.random() * .55), g = .6;
+    sparks.push({ rocket: true, wait: k * 14, x: W * (.12 + Math.random() * .76), y: H, vx: Math.random() - .5, vy: -Math.sqrt(2 * g * rise), g, drag: 1, life: 1, fade: 0, hue: rand([45, 0, 130, 200, 290, 325]), size: 2.5 });
   }
+  if (!raf) { lastT = performance.now(); raf = requestAnimationFrame(frame); }
+}
+function frame(now) {
+  const dt = Math.min((now - lastT) / 16.7, 3); lastT = now;
+  pen.globalCompositeOperation = "destination-out"; // पिछला फ़्रेम धीरे-धीरे मिटे, इसी से चमकती लकीर बनती है
+  pen.fillStyle = `rgba(0,0,0,${1 - Math.pow(.86, dt)})`; pen.fillRect(0, 0, innerWidth, innerHeight);
+  pen.globalCompositeOperation = "lighter"; pen.lineCap = "round";
+  const born = [];
+  sparks = sparks.filter(p => {
+    if (p.wait > 0) { p.wait -= dt; return true; }
+    p.vy += p.g * dt; const d = Math.pow(p.drag, dt); p.vx *= d; p.vy *= d;
+    p.x += p.vx * dt; p.y += p.vy * dt; p.life -= p.fade * dt;
+    if (p.rocket && p.vy >= -1) { // चोटी पर पहुँचा: फूटो
+      const glow = pen.createRadialGradient(p.x, p.y, 0, p.x, p.y, 130);
+      glow.addColorStop(0, `hsla(${p.hue},100%,85%,${document.body.className ? .15 : .7})`); glow.addColorStop(1, `hsla(${p.hue},100%,50%,0)`);
+      pen.fillStyle = glow; pen.fillRect(p.x - 130, p.y - 130, 260, 260);
+      if (sparks.length + born.length < 800) for (let k = 0; k < 90; k++) {
+        const a = Math.random() * 7, v = k < 50 ? 6.5 + Math.random() * 1.2 : Math.random() * 6; // बाहरी गोला + भीतर की चिंगारियाँ
+        born.push({ x: p.x, y: p.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: .05, drag: .965, life: 1, fade: .01 + Math.random() * .008, hue: k % 6 ? p.hue : 45, size: 2.4 });
+      }
+      return false;
+    }
+    if (p.life <= 0) return false;
+    pen.strokeStyle = `hsla(${p.hue},100%,${p.rocket ? 80 : 50 + p.life * 30}%,${p.life})`; pen.lineWidth = p.size;
+    pen.beginPath(); pen.moveTo(p.x - p.vx * dt * 1.5, p.y - p.vy * dt * 1.5); pen.lineTo(p.x, p.y); pen.stroke();
+    return true;
+  }).concat(born);
+  if (sparks.length) raf = requestAnimationFrame(frame);
+  else { raf = 0; pen.clearRect(0, 0, innerWidth, innerHeight); }
 }
 
 function hud(text) {
@@ -156,6 +188,7 @@ function newRound() {
 }
 
 function ask() {
+  app.classList.remove("win");
   const [line, film, , year] = round[i];
   // ग़लत विकल्प उसी दौर की फ़िल्मों से, वरना पुराने डायलॉग बहुत आसान हो जाते हैं
   const near = D.filter(d => d[1] !== film).sort((a, b) => Math.abs(a[3] - year) - Math.abs(b[3] - year)).slice(0, 8);
@@ -178,7 +211,7 @@ function answer(btn, f) {
     b.disabled = true;
     if (b.textContent === film) { b.className = "ok"; b.textContent = "✅ " + film; }
   }
-  if (right) { score++; best = Math.max(best, ++streak); party(15 + streak * 10); tone([523, 659, 784]); }
+  if (right) { score++; best = Math.max(best, ++streak); app.classList.add("win"); fireworks(Math.min(2 + streak, 7)); tone([523, 659, 784]); }
   else {
     streak = 0; btn.className = "no"; btn.textContent = "❌ " + f;
     tone([196, 147], "sawtooth"); navigator.vibrate?.(200);
@@ -295,7 +328,7 @@ async function done() {
     h("a", { className: "btn save", href: src, download: "chitrahaar-score.png", textContent: "फ़ोटो सेव करें" }),
     h("button", { textContent: "फिर से खेलें", onclick() { URL.revokeObjectURL(src); newRound(); } }));
   scrollTo(0, 0);
-  if (score >= 8) { party(120); tone([523, 659, 784, 1047]); }
+  if (score >= 8) { fireworks(8); tone([523, 659, 784, 1047]); }
 }
 
 start();
