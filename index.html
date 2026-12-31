@@ -210,15 +210,17 @@ function drawCard({ name, score, title, quote, results, best, secs, url }) {
   const box = (x, y, w, hh, r, fill) => { c.beginPath(); c.roundRect ? c.roundRect(x, y, w, hh, r) : c.rect(x, y, w, hh); c.fillStyle = fill; c.fill(); };
   const text = (t, y, size, font, fill, max = 800) => {
     do c.font = `${size}px ${font}`; while (c.measureText(t).width > max && (size -= 2) > 24);
-    c.fillStyle = fill; c.fillText(t, 540, y, max);
-    return Math.min(c.measureText(t).width, max);
+    // कुछ फ़ोन हिंदी पर textAlign="center" नहीं मानते, इसलिए बीच का हिसाब ख़ुद
+    const w = c.measureText(t).width;
+    c.fillStyle = fill; c.fillText(t, 540 - w / 2, y);
+    return w;
   };
   const pill = (t, y, size, font, bg, fg) => {
     const w = text(t, y, size, font, fg) + 80;
     box(540 - w / 2, y - size * .9, w, size * 1.8, size * .9, bg);
     text(t, y, size, font, fg);
   };
-  c.textAlign = "center"; c.textBaseline = "middle";
+  c.textAlign = "left"; c.textBaseline = "middle";
 
   const bg = c.createRadialGradient(540, 560, 80, 540, 560, 900);
   bg.addColorStop(0, "#b91c1c"); bg.addColorStop(1, "#1a0505");
