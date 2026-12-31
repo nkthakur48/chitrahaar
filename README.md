@@ -10,7 +10,16 @@ Named after the Doordarshan show many of us grew up with.
 - 5 dialogues then 5 songs per round, mostly from Hindi films of the 70s, 80s and 90s
 - Fireworks for right answers
 - A score card image to share on WhatsApp or save
-- No login and no backend; everything runs in the browser
+- No login. An optional family leaderboard is stored in a Google Sheet; names and scores sent to it are visible to anyone who plays
+
+## Leaderboard
+
+1. Create a Google Sheet and open Extensions → Apps Script.
+2. Paste in `leaderboard.gs`.
+3. Deploy → New deployment → Web app. Execute as **Me**, access **Anyone**.
+4. Put the web app URL in `BOARD` in `index.html`.
+
+Only each name's first try counts. Delete a row in the sheet to remove an entry.
 
 ## Run locally
 

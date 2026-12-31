@@ -47,6 +47,7 @@
   .scorecard { display: block; margin: 0 auto; max-width: 100%; max-height: calc(100vh - 110px); max-height: calc(100svh - 110px); border-radius: 14px; animation: pop .5s both; }
   #app .wa { background: #25d366; box-shadow: 0 4px 0 #128c4a; font-weight: bold; }
   .save { background: #fbbf24; box-shadow: 0 4px 0 #b45309; color: #1c1917; }
+  .board { padding: 0; list-style-position: inside; }
   .shake { animation: shake .4s; }
   #sky { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
   .result #sky { z-index: 9; }
@@ -177,6 +178,8 @@ console.assert([D, S].every(P => new Set(P.map(d => d[1])).size === P.length && 
 
 const PRAISE = ["वाह! क्या बात है! 👏", "एकदम सही! 🎯", "छा गए गुरु! 😎", "सुपरहिट जवाब! 🌟"];
 const TAUNT = ["अरे! ये तो दादी भी बता देतीं 😜", "ग़लत! थोड़ी फ़िल्में देखा करो 🍿", "ओहो! चूक गए 🙈", "ये क्या कर दिया! 😅"];
+// leaderboard.gs का Web app URL; खाली हो तो लीडरबोर्ड बंद
+const BOARD = "https://script.google.com/macros/s/AKfycbygjdiQ9V0lU7VDngwLZqVcKTV3kl7kq01bvIS6EMg1t9763VBUzxR07IOUB569H129/exec";
 const N = 10, $ = id => document.getElementById(id), app = $("app");
 const rand = a => a[Math.random() * a.length | 0];
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -396,6 +399,7 @@ async function done() {
   const file = new File([blob], "chitrahaar-score.png", { type: "image/png" }), src = URL.createObjectURL(blob);
   document.body.classList.remove("playing");
   document.body.classList.add("result");
+  const board = h("div");
   app.replaceChildren(
     h("img", { className: "scorecard", src, alt: msg }),
     h("button", { className: "wa", textContent: "WhatsApp पर भेजें", async onclick() {
@@ -403,7 +407,14 @@ async function done() {
       try { await navigator.share({ files: [file], text: msg }); } catch (e) { if (e.name !== "AbortError") location.href = wa; }
     } }),
     h("a", { className: "btn save", href: src, download: "chitrahaar-score.png", textContent: "फ़ोटो सेव करें" }),
-    h("button", { textContent: "फिर से खेलें", onclick() { URL.revokeObjectURL(src); newRound(); } }));
+    h("button", { textContent: "फिर से खेलें", onclick() { URL.revokeObjectURL(src); newRound(); } }),
+    board);
+  if (BOARD) fetch(BOARD, { method: "POST", body: JSON.stringify({ name, score, time }) })
+    .then(r => r.json())
+    .then(top => board.replaceChildren(
+      h("h2", { textContent: "🏆 लीडरबोर्ड" }),
+      h("ol", { className: "board" }, ...top.map(([n, s, t]) => h("li", { textContent: `${n} — ${s}/${N} · ⏱ ${mmss(t)}` })))))
+    .catch(() => {}); // नेटवर्क या शीट में दिक्कत हो तो खेल वैसे ही चलता रहे
   scrollTo(0, 0);
   if (score >= 8) { fireworks(8); tone([523, 659, 784, 1047]); }
 }
