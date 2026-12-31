@@ -2,11 +2,11 @@
 <html lang="hi">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="10 मशहूर डायलॉग, 10 फ़िल्में। देखें परिवार का असली फ़िल्मी कीड़ा कौन है!">
+<meta name="description" content="10 मशहूर डायलॉग, 10 फ़िल्में। देखें, परिवार में फ़िल्मों का सबसे बड़ा दीवाना कौन है!">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="चित्रहार">
 <meta property="og:title" content="चित्रहार 🎬 डायलॉग से फ़िल्म पहचानो">
-<meta property="og:description" content="10 मशहूर डायलॉग, 10 फ़िल्में। देखें परिवार का असली फ़िल्मी कीड़ा कौन है!">
+<meta property="og:description" content="10 मशहूर डायलॉग, 10 फ़िल्में। देखें, परिवार में फ़िल्मों का सबसे बड़ा दीवाना कौन है!">
 <meta property="og:url" content="https://nkthakur48.github.io/chitrahaar/">
 <meta property="og:image" content="https://nkthakur48.github.io/chitrahaar/og.jpg">
 <meta property="og:image:type" content="image/jpeg">
@@ -20,12 +20,15 @@
   body { margin: 0; min-height: 100vh; font: 20px/1.5 system-ui, sans-serif; color: #fde68a; text-align: center; background: radial-gradient(circle at 50% 0, #7f1d1d, #1a0505 70%) fixed; overflow-x: hidden; }
   main { max-width: 480px; margin: auto; padding: 16px; }
   h1 { font: 400 48px/1.2 "Rozha One", serif; color: #fbbf24; text-shadow: 0 2px 0 #7c2d12; margin: 12px 0 0; }
-  .sub { font-size: 16px; margin: 4px 0; }
+  .sub { font-size: 19px; margin: 4px 0; }
   #strip { display: flex; gap: 4px; justify-content: center; margin: 10px 0 0; }
   #strip i { width: 22px; height: 16px; border-radius: 3px; background: #451a1a; border: 1px solid #92400e; }
   #strip .ok { background: #22c55e; } #strip .no { background: #ef4444; }
   #status { margin: 6px 0; min-height: 1.5em; }
-  .card { background: #fffbeb; color: #1c1917; border-radius: 16px; padding: 24px 18px; margin: 12px 0 16px; font: 400 26px/1.4 "Rozha One", serif; border: 5px dotted #fbbf24; animation: pop .4s both, glow 1.2s infinite alternate; }
+  .card { background: #fffbeb; color: #1c1917; position: relative; border-radius: 20px; padding: 16px 8px; margin: 12px 0 16px; font: 400 28px/1.4 "Rozha One", serif; border: 18px solid #7c2d12; animation: pop .4s both, glow 1.2s infinite alternate; }
+  .bulbs { position: absolute; top: -9px; left: -9px; width: calc(100% + 18px); height: calc(100% + 18px); overflow: visible; pointer-events: none; }
+  .bulbs rect { fill: none; stroke: #fff3b0; stroke-width: 9; stroke-linecap: round; stroke-dasharray: 0 2; animation: chase 1s linear infinite; }
+  .bulbs rect + rect { stroke: #d97706; stroke-width: 7; animation-delay: -.5s; }
   .big { font-size: 64px; line-height: 1.2; }
   #app button, .btn, input { display: block; width: 100%; box-sizing: border-box; margin: 10px 0; padding: 14px; font: inherit; border: 0; border-radius: 12px; color: #1c1917; background: #fef3c7; box-shadow: 0 4px 0 #b45309; text-decoration: none; }
   #app button { cursor: pointer; animation: up .35s both; }
@@ -35,8 +38,11 @@
   .btn { background: #25d366; box-shadow: 0 4px 0 #128c4a; color: #fff; font-weight: bold; }
   input { text-align: center; box-shadow: none; border: 2px solid #fbbf24; }
   .reveal { font: 400 24px "Rozha One", serif; color: #fbbf24; margin: 14px 0 0; animation: pop .3s both; }
-  .info { margin: 0 0 6px; font-size: 17px; }
+  .info { margin: 0 0 6px; font-size: 20px; }
   #mute { position: fixed; top: 8px; right: 8px; font-size: 22px; background: none; border: 0; cursor: pointer; }
+  .playing h1, .playing .sub { display: none; }
+  .playing #strip { margin: 0; padding: 0 44px; }
+  .playing #strip i { flex: 1; }
   .result #mute, .result h1, .result .sub, .result #strip, .result #status { display: none; }
   .scorecard { display: block; margin: 0 auto; max-width: 100%; max-height: calc(100vh - 110px); max-height: calc(100svh - 110px); border-radius: 14px; animation: pop .5s both; }
   #app .wa { background: #25d366; box-shadow: 0 4px 0 #128c4a; font-weight: bold; }
@@ -48,9 +54,11 @@
   @keyframes pop { from { transform: scale(.7); opacity: 0; } }
   @keyframes up { from { transform: translateY(20px); opacity: 0; } }
   @keyframes glow { from { box-shadow: 0 0 8px #fbbf2466; } to { box-shadow: 0 0 28px #fbbf24; } }
+  @keyframes chase { from { stroke-dashoffset: 2; } to { stroke-dashoffset: 0; } }
   @keyframes shake { 25% { transform: translateX(-10px); } 75% { transform: translateX(10px); } }
-  @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; } .bulbs rect + rect { stroke-dashoffset: 1; } }
 </style>
+<body>
 <canvas id="sky" aria-hidden="true"></canvas>
 <main>
   <button id="mute" aria-label="आवाज़ चालू/बंद">🔊</button>
@@ -151,7 +159,7 @@ function frame(now) {
     p.x += p.vx * dt; p.y += p.vy * dt; p.life -= p.fade * dt;
     if (p.rocket && p.vy >= -1) { // चोटी पर पहुँचा: फूटो
       const glow = pen.createRadialGradient(p.x, p.y, 0, p.x, p.y, 130);
-      glow.addColorStop(0, `hsla(${p.hue},100%,85%,${document.body.className ? .15 : .7})`); glow.addColorStop(1, `hsla(${p.hue},100%,50%,0)`);
+      glow.addColorStop(0, `hsla(${p.hue},100%,85%,${document.body.classList.contains("result") ? .15 : .7})`); glow.addColorStop(1, `hsla(${p.hue},100%,50%,0)`);
       pen.fillStyle = glow; pen.fillRect(p.x - 130, p.y - 130, 260, 260);
       if (sparks.length + born.length < 800) for (let k = 0; k < 90; k++) {
         const a = Math.random() * 7, v = k < 50 ? 6.5 + Math.random() * 1.2 : Math.random() * 6; // बाहरी गोला + भीतर की चिंगारियाँ
@@ -176,7 +184,7 @@ function hud(text) {
 function start() {
   const input = h("input", { placeholder: "आपका नाम", ariaLabel: "आपका नाम", maxLength: 20, value: localStorage.name || "" });
   app.replaceChildren(
-    h("p", {}, "डायलॉग पढ़ो, फ़िल्म बताओ! 10 सवाल — देखें परिवार का असली फ़िल्मी कीड़ा कौन है।"),
+    h("p", {}, "डायलॉग पढ़ो, फ़िल्म बताओ! 10 सवाल — देखें, परिवार में फ़िल्मों का सबसे बड़ा दीवाना कौन है।"),
     input,
     h("button", { className: "go", textContent: "खेल शुरू करें ▶", onclick() { localStorage.name = name = input.value.trim(); newRound(); } }));
 }
@@ -189,6 +197,7 @@ function newRound() {
 
 function ask() {
   app.classList.remove("win");
+  document.body.classList.add("playing");
   const [line, film, , year] = round[i];
   // ग़लत विकल्प उसी दौर की फ़िल्मों से, वरना पुराने डायलॉग बहुत आसान हो जाते हैं
   const near = D.filter(d => d[1] !== film).sort((a, b) => Math.abs(a[3] - year) - Math.abs(b[3] - year)).slice(0, 8);
@@ -201,6 +210,9 @@ function ask() {
       b.style.animationDelay = k * 70 + "ms";
       return b;
     }));
+  // 56 बल्ब फ़्रेम के चारों ओर घूमते हैं; pathLength की वजह से जोड़ पर झटका नहीं लगता
+  const bulb = '<rect width="100%" height="100%" rx="11" pathLength="56"/>';
+  app.firstChild.insertAdjacentHTML("beforeend", `<svg class="bulbs" aria-hidden="true">${bulb}${bulb}<\/svg>`);
   askedAt = performance.now();
 }
 
@@ -231,7 +243,7 @@ function answer(btn, f) {
 // [कम से कम स्कोर, ख़िताब, कोट्स] — कोट्स अपने लिखे हुए हैं, किसी फ़िल्म के नहीं
 const TIERS = [
   [10, "बॉलीवुड का बादशाह 👑", ["बादशाह बनते नहीं, पैदा होते हैं... और फिर रात भर फ़िल्में देखते हैं।", "जहाँ सबकी फ़िल्म ख़त्म होती है, वहाँ से हमारी एंट्री होती है।"]],
-  [8, "फ़िल्मी कीड़ा 🏆", ["हमारी रगों में ख़ून नहीं, डायलॉग दौड़ते हैं।", "फ़िल्में हम देखते नहीं, जीते हैं।"]],
+  [8, "सुपरहिट सितारा 🏆", ["हमारी रगों में ख़ून नहीं, डायलॉग दौड़ते हैं।", "फ़िल्में हम देखते नहीं, जीते हैं।"]],
   [5, "संडे मैटिनी दर्शक 🍿", ["इंटरवल तक तो हीरो भी हारता है, असली खेल उसके बाद शुरू होता है।", "आधी फ़िल्म देखी है, पूरा दिल लगाकर देखी है।"]],
   [0, "आप तो बस न्यूज़ ही देखते हैं 😅", ["फ़िल्म फ़्लॉप हुई है, हीरो नहीं।", "हार कर भी जो मुस्कुराए, असली हीरो वही कहलाए।"]],
 ];
@@ -269,7 +281,7 @@ function drawCard({ name, score, title, quote, results, best, secs, url }) {
   }
 
   text("🎬 चित्रहार", 142, 96, HEAD, "#fbbf24", 960);
-  text("डायलॉग से फ़िल्म पहचानो  ·  नया साल 2027 स्पेशल", 228, 38, BODY, "#fde68a");
+  text("डायलॉग से फ़िल्म पहचानो  ·  नया साल 2027 स्पेशल", 228, 46, BODY, "#fde68a");
 
   const X = 80, Y = 280, W = 920, H = 800;
   box(X, Y, W, H, 40, "#7c2d12"); box(X + 34, Y + 34, W - 68, H - 68, 24, "#fffbeb");
@@ -280,11 +292,11 @@ function drawCard({ name, score, title, quote, results, best, secs, url }) {
   for (const [x, y] of bulbs) { c.beginPath(); c.arc(x, y, 9, 0, 7); c.fillStyle = "#fde68a"; c.fill(); }
   c.shadowBlur = 0;
 
-  text(name || "मेरा स्कोर", 375, 66, HEAD, "#7f1d1d", 780);
+  text(name || "मेरा स्कोर", 375, 76, HEAD, "#7f1d1d", 780);
   const gold = c.createLinearGradient(0, 430, 0, 650);
   gold.addColorStop(0, "#f59e0b"); gold.addColorStop(1, "#b45309");
   text(`${score}/${N}`, 545, 240, HEAD, gold);
-  pill(title, 705, 48, HEAD, "#7f1d1d", "#fde68a");
+  pill(title, 705, 58, HEAD, "#7f1d1d", "#fde68a");
   results.forEach((ok, k) => {
     const x = 183 + k * 72.5;
     box(x, 775, 62, 62, 12, ok ? "#16a34a" : "#dc2626");
@@ -293,18 +305,18 @@ function drawCard({ name, score, title, quote, results, best, secs, url }) {
     else { c.moveTo(x + 19, 794); c.lineTo(x + 43, 818); c.moveTo(x + 43, 794); c.lineTo(x + 19, 818); }
     c.stroke();
   });
-  text(`⏱ समय ${mmss(secs)}   ·   🔥 लगातार सही ${best}`, 885, 38, BODY, "#44403c");
+  text(`⏱ समय ${mmss(secs)}   ·   🔥 लगातार सही ${best}`, 887, 48, BODY, "#44403c");
 
-  c.font = `42px ${HEAD}`; // कोट, ज़्यादा से ज़्यादा दो लाइन
+  c.font = `50px ${HEAD}`; // कोट, ज़्यादा से ज़्यादा दो लाइन
   const lines = [""];
   for (const w of `“${quote}”`.split(" ")) {
     const t = (lines[lines.length - 1] + " " + w).trim();
     if (c.measureText(t).width > 760) lines.push(w); else lines[lines.length - 1] = t;
   }
-  lines.forEach((l, k) => text(l, 975 + (k - (lines.length - 1) / 2) * 58, 42, HEAD, "#9a3412", 780));
+  lines.forEach((l, k) => text(l, 978 + (k - (lines.length - 1) / 2) * 64, 50, HEAD, "#9a3412", 780));
 
-  text("आप कितना कर सकते हैं?", 1138, 52, HEAD, "#fde68a");
-  if (url) pill("👉 " + url, 1217, 36, BODY, "#0c0a09", "#fbbf24");
+  text("आप कितना कर सकते हैं?", 1138, 62, HEAD, "#fde68a");
+  if (url) pill("👉 " + url, 1220, 44, BODY, "#0c0a09", "#fbbf24");
   return cv;
 }
 
@@ -318,6 +330,7 @@ async function done() {
   await Promise.race([document.fonts.load('64px "Rozha One"', "डायलॉग 8/10").catch(() => {}), new Promise(r => setTimeout(r, 1500))]);
   const blob = await new Promise(r => drawCard({ name, score, title, quote, results, best, secs: time, url }).toBlob(r, "image/png"));
   const file = new File([blob], "chitrahaar-score.png", { type: "image/png" }), src = URL.createObjectURL(blob);
+  document.body.classList.remove("playing");
   document.body.classList.add("result");
   app.replaceChildren(
     h("img", { className: "scorecard", src, alt: msg }),
@@ -333,4 +346,5 @@ async function done() {
 
 start();
 </script>
+</body>
 </html>
