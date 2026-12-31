@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="hi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>चित्रहार — डायलॉग से फ़िल्म पहचानो 🎬</title>
+<link href="https://fonts.googleapis.com/css2?family=Rozha+One&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; min-height: 100vh; font: 20px/1.5 system-ui, sans-serif; color: #fde68a; text-align: center; background: radial-gradient(circle at 50% 0, #7f1d1d, #1a0505 70%) fixed; overflow-x: hidden; }
+  main { max-width: 480px; margin: auto; padding: 16px; }
+  h1 { font: 400 48px/1.2 "Rozha One", serif; color: #fbbf24; text-shadow: 0 2px 0 #7c2d12; margin: 12px 0 0; }
+  .sub { font-size: 16px; margin: 4px 0; }
+  #strip { display: flex; gap: 4px; justify-content: center; margin: 10px 0 0; }
+  #strip i { width: 22px; height: 16px; border-radius: 3px; background: #451a1a; border: 1px solid #92400e; }
+  #strip .ok { background: #22c55e; } #strip .no { background: #ef4444; }
+  #status { margin: 6px 0; min-height: 1.5em; }
+  .card { background: #fffbeb; color: #1c1917; border-radius: 16px; padding: 24px 18px; margin: 12px 0 16px; font: 400 26px/1.4 "Rozha One", serif; border: 5px dotted #fbbf24; animation: pop .4s both, glow 1.2s infinite alternate; }
+  .big { font-size: 64px; line-height: 1.2; }
+  #app button, .btn, input { display: block; width: 100%; box-sizing: border-box; margin: 10px 0; padding: 14px; font: inherit; border: 0; border-radius: 12px; color: #1c1917; background: #fef3c7; box-shadow: 0 4px 0 #b45309; text-decoration: none; }
+  #app button { cursor: pointer; animation: up .35s both; }
+  #app button:disabled { opacity: .7; }
+  #app .ok { background: #86efac; opacity: 1; } #app .no { background: #fca5a5; opacity: 1; }
+  #app .go { background: #fbbf24; font-weight: bold; }
+  .btn { background: #25d366; box-shadow: 0 4px 0 #128c4a; color: #fff; font-weight: bold; }
+  input { text-align: center; box-shadow: none; border: 2px solid #fbbf24; }
+  .reveal { font: 400 24px "Rozha One", serif; color: #fbbf24; margin: 14px 0 0; animation: pop .3s both; }
+  .info { margin: 0 0 6px; font-size: 17px; }
+  #mute { position: fixed; top: 8px; right: 8px; font-size: 22px; background: none; border: 0; cursor: pointer; }
+  .result #mute, .result h1, .result .sub, .result #strip, .result #status { display: none; }
+  .scorecard { display: block; margin: 0 auto; max-width: 100%; max-height: calc(100vh - 110px); max-height: calc(100svh - 110px); border-radius: 14px; animation: pop .5s both; }
+  #app .wa { background: #25d366; box-shadow: 0 4px 0 #128c4a; font-weight: bold; }
+  .save { background: #fbbf24; box-shadow: 0 4px 0 #b45309; color: #1c1917; }
+  .shake { animation: shake .4s; }
+  .c { position: fixed; left: 50%; top: 40%; z-index: 9; font-size: 28px; font-style: normal; pointer-events: none; animation: burst 1s ease-out forwards; }
+  @keyframes pop { from { transform: scale(.7); opacity: 0; } }
+  @keyframes up { from { transform: translateY(20px); opacity: 0; } }
+  @keyframes glow { from { box-shadow: 0 0 8px #fbbf2466; } to { box-shadow: 0 0 28px #fbbf24; } }
+  @keyframes shake { 25% { transform: translateX(-10px); } 75% { transform: translateX(10px); } }
+  @keyframes burst { to { transform: translate(var(--x), var(--y)) rotate(1turn) scale(1.6); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+</style>
+<main>
+  <button id="mute" aria-label="आवाज़ चालू/बंद">🔊</button>
+  <h1>चित्रहार 🎬</h1>
+  <p class="sub">डायलॉग से फ़िल्म पहचानो<br>✨ नया साल 2027 स्पेशल ✨</p>
+  <div id="strip"></div>
+  <p id="status"></p>
+  <div id="app"></div>
+</main>
+<script>
+// [डायलॉग, फ़िल्म, किसने बोला, साल] — नया सवाल जोड़ना हो तो बस एक लाइन यहाँ जोड़ें
+const D = [
+  ["कितने आदमी थे?", "शोले", "अमजद ख़ान (गब्बर)", 1975],
+  ["मोगैम्बो ख़ुश हुआ!", "मिस्टर इंडिया", "अमरीश पुरी", 1987],
+  ["मेरे पास माँ है।", "दीवार", "शशि कपूर", 1975],
+  ["जा सिमरन जा, जी ले अपनी ज़िंदगी।", "दिलवाले दुल्हनिया ले जाएंगे", "अमरीश पुरी", 1995],
+  ["ऑल इज़ वेल!", "3 इडियट्स", "आमिर ख़ान", 2009],
+  ["तारीख़ पे तारीख़, तारीख़ पे तारीख़!", "दामिनी", "सनी देओल", 1993],
+  ["पुष्पा, आई हेट टीयर्स।", "अमर प्रेम", "राजेश खन्ना", 1972],
+  ["बाबूमोशाय, ज़िंदगी बड़ी होनी चाहिए, लंबी नहीं।", "आनंद", "राजेश खन्ना", 1971],
+  ["हम जहाँ खड़े हो जाते हैं, लाइन वहीं से शुरू होती है।", "कालिया", "अमिताभ बच्चन", 1981],
+  ["तुस्सी जा रहे हो? तुस्सी ना जाओ!", "कुछ कुछ होता है", "नन्हा सरदार (परज़ान दस्तूर)", 1998],
+  ["सारा शहर मुझे लॉयन के नाम से जानता है।", "कालीचरण", "अजीत", 1976],
+  ["जब तक बैठने को ना कहा जाए, शराफ़त से खड़े रहो। ये पुलिस स्टेशन है, तुम्हारे बाप का घर नहीं।", "ज़ंजीर", "अमिताभ बच्चन", 1973],
+  ["प्रेम नाम है मेरा, प्रेम चोपड़ा।", "बॉबी", "प्रेम चोपड़ा", 1973],
+  ["दोस्ती का एक उसूल है मैडम — नो सॉरी, नो थैंक यू।", "मैंने प्यार किया", "सलमान ख़ान", 1989],
+  ["सलीम तुझे मरने नहीं देगा, और हम अनारकली, तुझे जीने नहीं देंगे।", "मुग़ल-ए-आज़म", "पृथ्वीराज कपूर", 1960],
+  ["राहुल, नाम तो सुना होगा।", "दिल तो पागल है", "शाहरुख़ ख़ान", 1997],
+  ["सत्तर मिनट, सत्तर मिनट हैं तुम्हारे पास।", "चक दे! इंडिया", "शाहरुख़ ख़ान", 2007],
+  ["तेजा मैं हूँ, मार्क इधर है!", "अंदाज़ अपना अपना", "परेश रावल", 1994],
+  ["आई कैन टॉक इंग्लिश, आई कैन वॉक इंग्लिश, आई कैन लाफ़ इंग्लिश, बिकॉज़ इंग्लिश इज़ अ वेरी फ़नी लैंग्वेज।", "नमक हलाल", "अमिताभ बच्चन", 1982],
+  ["विजय दीनानाथ चौहान, पूरा नाम।", "अग्निपथ", "अमिताभ बच्चन", 1990],
+  ["आई लव यू क-क-क-किरण!", "डर", "शाहरुख़ ख़ान", 1993],
+  ["आपके पाँव देखे, बहुत हसीन हैं। इन्हें ज़मीन पर मत उतारिएगा, मैले हो जाएँगे।", "पाकीज़ा", "राज कुमार", 1972],
+  ["रिश्ते में तो हम तुम्हारे बाप लगते हैं...", "शहंशाह", "अमिताभ बच्चन", 1988],
+  ["मूँछें हों तो नत्थूलाल जी जैसी हों, वरना ना हों।", "शराबी", "अमिताभ बच्चन", 1984],
+  ["इस थप्पड़ की गूँज सुनी तुमने? इस गूँज की गूँज तुम्हें सुनाई देगी... पूरी ज़िंदगी सुनाई देगी।", "कर्मा", "अनुपम खेर (डॉक्टर डैंग)", 1986],
+  ["मुंबई का किंग कौन? भीकू म्हात्रे!", "सत्या", "मनोज बाजपेयी", 1998],
+  ["ये मज़दूर का हाथ है... लोहा पिघलाकर उसका आकार बदल देता है।", "घातक", "सनी देओल", 1996],
+  ["आ गए मेरी मौत का तमाशा देखने!", "क्रांतिवीर", "नाना पाटेकर", 1994],
+  ["ना तलवार की धार से, ना गोलियों की बौछार से, बंदा डरता है तो सिर्फ़ परवरदिगार से।", "तिरंगा", "राज कुमार", 1993],
+  ["हम तुम्हें मारेंगे, और ज़रूर मारेंगे। लेकिन वो बंदूक भी हमारी होगी, गोली भी हमारी होगी और वक़्त भी हमारा होगा।", "सौदागर", "राज कुमार", 1991],
+  ["जली को आग कहते हैं, बुझी को राख कहते हैं...", "विश्वनाथ", "शत्रुघ्न सिन्हा", 1978],
+  ["कभी कभी कुछ जीतने के लिए कुछ हारना पड़ता है...", "बाज़ीगर", "शाहरुख़ ख़ान", 1993],
+  ["ऐसा तो आदमी लाइफ़ में दो हीच टाइम भागता है — ओलंपिक का रेस हो, या पुलिस का केस हो।", "अमर अकबर एंथनी", "अमिताभ बच्चन", 1977],
+  ["नंदू सबका बंधु!", "राजा बाबू", "शक्ति कपूर", 1994],
+  ["झक मारती है पुलिस! उतारकर फेंक दो ये वर्दी और पहन लो बलवंत राय का पट्टा अपने गले में।", "घायल", "सनी देओल", 1990],
+  ["तुम जानती हो कि ये रिवॉल्वर ख़ाली है, मैं जानता हूँ कि ये रिवॉल्वर ख़ाली है, लेकिन पुलिस नहीं जानती।", "डॉन", "अमिताभ बच्चन", 1978],
+  ["मैं एक नन्हा सा, प्यारा सा, छोटा सा बच्चा हूँ।", "चालबाज़", "शक्ति कपूर", 1989],
+  ["असली है असली, पचास तोला, पचास तोला!", "वास्तव", "संजय दत्त", 1999],
+  ["थोड़ा खाओ, थोड़ा फेंको!", "जाने भी दो यारो", "सतीश शाह", 1983],
+];
+console.assert(new Set(D.map(d => d[1])).size === D.length && D.every(d => !d[0].includes(d[1])), "duplicate film, or dialogue gives away its film");
+
+const PRAISE = ["वाह! क्या बात है! 👏", "एकदम सही! 🎯", "छा गए गुरु! 😎", "सुपरहिट जवाब! 🌟"];
+const TAUNT = ["अरे! ये तो दादी भी बता देतीं 😜", "ग़लत! थोड़ी फ़िल्में देखा करो 🍿", "ओहो! चूक गए 🙈", "ये क्या कर दिया! 😅"];
+const N = 10, $ = id => document.getElementById(id), app = $("app");
+const rand = a => a[Math.random() * a.length | 0];
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const h = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+let round, i, score, streak, best, secs, askedAt, results = [], name = "", muted = false, ac;
+
+$("mute").onclick = e => e.target.textContent = (muted = !muted) ? "🔇" : "🔊";
+
+function tone(freqs, type = "sine") {
+  if (muted) return;
+  ac = ac || new AudioContext();
+  freqs.forEach((f, k) => {
+    const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + k * .12;
+    o.type = type; o.frequency.value = f;
+    g.gain.setValueAtTime(.15, t); g.gain.exponentialRampToValueAtTime(.001, t + .25);
+    o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .25);
+  });
+}
+
+function party(n) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  for (n = Math.min(n, 120); n--;) { // ponytail: emoji + CSS burst, canvas particles if it janks on old phones
+    const s = h("i", { className: "c", textContent: rand(["🎉", "✨", "🎆", "⭐", "🎊", "💥"]) });
+    s.style.setProperty("--x", (Math.random() - .5) * 100 + "vw");
+    s.style.setProperty("--y", (Math.random() - .5) * 100 + "vh");
+    s.style.animationDuration = .8 + Math.random() + "s";
+    s.onanimationend = () => s.remove();
+    document.body.append(s);
+  }
+}
+
+function hud(text) {
+  $("status").textContent = text;
+  $("strip").replaceChildren(...Array.from({ length: N }, (_, k) => h("i", { className: k < results.length ? results[k] ? "ok" : "no" : "" })));
+}
+
+function start() {
+  const input = h("input", { placeholder: "आपका नाम", ariaLabel: "आपका नाम", maxLength: 20, value: localStorage.name || "" });
+  app.replaceChildren(
+    h("p", {}, "डायलॉग पढ़ो, फ़िल्म बताओ! 10 सवाल — देखें परिवार का असली फ़िल्मी कीड़ा कौन है।"),
+    input,
+    h("button", { className: "go", textContent: "खेल शुरू करें ▶", onclick() { localStorage.name = name = input.value.trim(); newRound(); } }));
+}
+
+function newRound() {
+  round = shuffle([...D]).slice(0, N); i = score = streak = best = secs = 0; results = [];
+  document.body.classList.remove("result");
+  ask();
+}
+
+function ask() {
+  const [line, film, , year] = round[i];
+  // ग़लत विकल्प उसी दौर की फ़िल्मों से, वरना पुराने डायलॉग बहुत आसान हो जाते हैं
+  const near = D.filter(d => d[1] !== film).sort((a, b) => Math.abs(a[3] - year) - Math.abs(b[3] - year)).slice(0, 8);
+  const opts = shuffle([film, ...shuffle(near).slice(0, 3).map(d => d[1])]);
+  hud(`सवाल ${i + 1}/${N} · स्कोर ${score}${streak > 1 ? ` · 🔥×${streak}` : ""}`);
+  app.replaceChildren(
+    h("div", { className: "card", textContent: `“${line}”` }),
+    ...opts.map((f, k) => {
+      const b = h("button", { textContent: f, onclick: () => answer(b, f) });
+      b.style.animationDelay = k * 70 + "ms";
+      return b;
+    }));
+  askedAt = performance.now();
+}
+
+function answer(btn, f) {
+  const [, film, who, year] = round[i], right = f === film;
+  secs += (performance.now() - askedAt) / 1000; // सिर्फ़ सोचने का समय, जवाब पढ़ने का नहीं
+  for (const b of app.querySelectorAll("button")) {
+    b.disabled = true;
+    if (b.textContent === film) { b.className = "ok"; b.textContent = "✅ " + film; }
+  }
+  if (right) { score++; best = Math.max(best, ++streak); party(15 + streak * 10); tone([523, 659, 784]); }
+  else {
+    streak = 0; btn.className = "no"; btn.textContent = "❌ " + f;
+    tone([196, 147], "sawtooth"); navigator.vibrate?.(200);
+    app.classList.remove("shake"); void app.offsetWidth; app.classList.add("shake");
+  }
+  results.push(right);
+  hud(`सवाल ${i + 1}/${N} · स्कोर ${score}${streak > 1 ? ` · 🔥×${streak}` : ""}`);
+  const last = i + 1 === N;
+  const next = h("button", { className: "go", textContent: last ? "नतीजा देखें 🏁" : "अगला सवाल ▶", onclick: () => { next.disabled = true; i++; last ? done() : ask(); } });
+  app.append(
+    h("p", { className: "reveal", textContent: rand(right ? PRAISE : TAUNT) }),
+    h("p", { className: "info", textContent: `🎬 ${film} (${year}) · 🎤 ${who}` }),
+    next);
+  next.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+// [कम से कम स्कोर, ख़िताब, कोट्स] — कोट्स अपने लिखे हुए हैं, किसी फ़िल्म के नहीं
+const TIERS = [
+  [10, "बॉलीवुड का बादशाह 👑", ["बादशाह बनते नहीं, पैदा होते हैं... और फिर रात भर फ़िल्में देखते हैं।", "जहाँ सबकी फ़िल्म ख़त्म होती है, वहाँ से हमारी एंट्री होती है।"]],
+  [8, "फ़िल्मी कीड़ा 🏆", ["हमारी रगों में ख़ून नहीं, डायलॉग दौड़ते हैं।", "फ़िल्में हम देखते नहीं, जीते हैं।"]],
+  [5, "संडे मैटिनी दर्शक 🍿", ["इंटरवल तक तो हीरो भी हारता है, असली खेल उसके बाद शुरू होता है।", "आधी फ़िल्म देखी है, पूरा दिल लगाकर देखी है।"]],
+  [0, "आप तो बस न्यूज़ ही देखते हैं 😅", ["फ़िल्म फ़्लॉप हुई है, हीरो नहीं।", "हार कर भी जो मुस्कुराए, असली हीरो वही कहलाए।"]],
+];
+const mmss = s => `${s / 60 | 0}:${String(s % 60).padStart(2, "0")}`;
+
+function drawCard({ name, score, title, quote, results, best, secs, url }) {
+  const cv = h("canvas", { width: 1080, height: 1350 }), c = cv.getContext("2d");
+  const HEAD = '"Rozha One", serif', BODY = 'system-ui, "Noto Sans Devanagari", sans-serif';
+  const box = (x, y, w, hh, r, fill) => { c.beginPath(); c.roundRect ? c.roundRect(x, y, w, hh, r) : c.rect(x, y, w, hh); c.fillStyle = fill; c.fill(); };
+  const text = (t, y, size, font, fill, max = 800) => {
+    do c.font = `${size}px ${font}`; while (c.measureText(t).width > max && (size -= 2) > 24);
+    c.fillStyle = fill; c.fillText(t, 540, y, max);
+    return Math.min(c.measureText(t).width, max);
+  };
+  const pill = (t, y, size, font, bg, fg) => {
+    const w = text(t, y, size, font, fg) + 80;
+    box(540 - w / 2, y - size * .9, w, size * 1.8, size * .9, bg);
+    text(t, y, size, font, fg);
+  };
+  c.textAlign = "center"; c.textBaseline = "middle";
+
+  const bg = c.createRadialGradient(540, 560, 80, 540, 560, 900);
+  bg.addColorStop(0, "#b91c1c"); bg.addColorStop(1, "#1a0505");
+  box(0, 0, 1080, 1350, 0, bg);
+  for (let k = 0; k < 24; k++) { // स्पॉटलाइट की किरणें
+    c.beginPath(); c.moveTo(540, 560);
+    c.arc(540, 560, 1100, k * Math.PI / 12, (k + .5) * Math.PI / 12);
+    c.fillStyle = score === 10 ? "#fbbf2433" : "#fbbf2414"; c.fill();
+  }
+  for (const y of [0, 1280]) {
+    box(0, y, 1080, 70, 0, "#0c0a09");
+    for (let x = 18; x < 1080; x += 76) box(x, y + 18, 44, 34, 8, "#fef3c7");
+  }
+
+  text("🎬 चित्रहार", 142, 96, HEAD, "#fbbf24", 960);
+  text("डायलॉग से फ़िल्म पहचानो  ·  नया साल 2027 स्पेशल", 228, 38, BODY, "#fde68a");
+
+  const X = 80, Y = 280, W = 920, H = 800;
+  box(X, Y, W, H, 40, "#7c2d12"); box(X + 34, Y + 34, W - 68, H - 68, 24, "#fffbeb");
+  const bulbs = [];
+  for (let k = 0; k <= 18; k++) { const x = X + 26 + k * (W - 52) / 18; bulbs.push([x, Y + 17], [x, Y + H - 17]); }
+  for (let k = 1; k < 16; k++) { const y = Y + 17 + k * (H - 34) / 16; bulbs.push([X + 17, y], [X + W - 17, y]); }
+  c.shadowColor = "#fbbf24"; c.shadowBlur = 18;
+  for (const [x, y] of bulbs) { c.beginPath(); c.arc(x, y, 9, 0, 7); c.fillStyle = "#fde68a"; c.fill(); }
+  c.shadowBlur = 0;
+
+  text(name || "मेरा स्कोर", 375, 66, HEAD, "#7f1d1d", 780);
+  const gold = c.createLinearGradient(0, 430, 0, 650);
+  gold.addColorStop(0, "#f59e0b"); gold.addColorStop(1, "#b45309");
+  text(`${score}/${N}`, 545, 240, HEAD, gold);
+  pill(title, 705, 48, HEAD, "#7f1d1d", "#fde68a");
+  results.forEach((ok, k) => {
+    const x = 183 + k * 72.5;
+    box(x, 775, 62, 62, 12, ok ? "#16a34a" : "#dc2626");
+    c.beginPath(); c.lineWidth = 7; c.lineCap = "round"; c.strokeStyle = "#fff";
+    if (ok) { c.moveTo(x + 17, 807); c.lineTo(x + 27, 819); c.lineTo(x + 46, 793); }
+    else { c.moveTo(x + 19, 794); c.lineTo(x + 43, 818); c.moveTo(x + 43, 794); c.lineTo(x + 19, 818); }
+    c.stroke();
+  });
+  text(`⏱ समय ${mmss(secs)}   ·   🔥 लगातार सही ${best}`, 885, 38, BODY, "#44403c");
+
+  c.font = `42px ${HEAD}`; // कोट, ज़्यादा से ज़्यादा दो लाइन
+  const lines = [""];
+  for (const w of `“${quote}”`.split(" ")) {
+    const t = (lines[lines.length - 1] + " " + w).trim();
+    if (c.measureText(t).width > 760) lines.push(w); else lines[lines.length - 1] = t;
+  }
+  lines.forEach((l, k) => text(l, 975 + (k - (lines.length - 1) / 2) * 58, 42, HEAD, "#9a3412", 780));
+
+  text("आप कितना कर सकते हैं?", 1138, 52, HEAD, "#fde68a");
+  if (url) pill("👉 " + url, 1217, 36, BODY, "#0c0a09", "#fbbf24");
+  return cv;
+}
+
+async function done() {
+  const [, title, quotes] = TIERS.find(t => score >= t[0]), quote = rand(quotes), time = Math.round(secs);
+  const url = location.host && (location.host + location.pathname).replace(/\/(index\.html)?$/, "");
+  const msg = `🎬 चित्रहार — डायलॉग से फ़िल्म पहचानो\n${name || "मेरा स्कोर"}: ${score}/${N} — ${title}\n⏱ ${mmss(time)}\n${results.map(r => r ? "🟩" : "🟥").join("")}\n“${quote}”\nआप कितना कर सकते हैं?${url ? " 👉 " + location.href : ""}`;
+  // wa.me का redirect इमोजी को � बना देता है, इसलिए सीधे api.whatsapp.com
+  const wa = "https://api.whatsapp.com/send?text=" + encodeURIComponent(msg);
+  // फ़ॉन्ट आने से पहले canvas पर लिखा तो fallback फ़ॉन्ट छप जाता है; 1.5 सेकंड से ज़्यादा इंतज़ार नहीं
+  await Promise.race([document.fonts.load('64px "Rozha One"', "डायलॉग 8/10").catch(() => {}), new Promise(r => setTimeout(r, 1500))]);
+  const blob = await new Promise(r => drawCard({ name, score, title, quote, results, best, secs: time, url }).toBlob(r, "image/png"));
+  const file = new File([blob], "chitrahaar-score.png", { type: "image/png" }), src = URL.createObjectURL(blob);
+  document.body.classList.add("result");
+  app.replaceChildren(
+    h("img", { className: "scorecard", src, alt: msg }),
+    h("button", { className: "wa", textContent: "WhatsApp पर भेजें", async onclick() {
+      if (!navigator.canShare?.({ files: [file] })) return location.href = wa;
+      try { await navigator.share({ files: [file], text: msg }); } catch (e) { if (e.name !== "AbortError") location.href = wa; }
+    } }),
+    h("a", { className: "btn save", href: src, download: "chitrahaar-score.png", textContent: "फ़ोटो सेव करें" }),
+    h("button", { textContent: "फिर से खेलें", onclick() { URL.revokeObjectURL(src); newRound(); } }));
+  scrollTo(0, 0);
+  if (score >= 8) { party(120); tone([523, 659, 784, 1047]); }
+}
+
+start();
+</script>
+</html>
